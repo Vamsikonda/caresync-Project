@@ -1,0 +1,23 @@
+{
+	"name": "LS_Azuredatabase",
+	"properties": {
+		"annotations": [],
+		"type": "AzureSqlDatabase",
+		"typeProperties": {
+			"server": "caresyncdb.database.windows.net",
+			"database": "SQLDBcaresync",
+			"encrypt": "mandatory",
+			"trustServerCertificate": false,
+			"authenticationType": "SQL",
+			"userName": "Vamsi",
+			"password": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "LS_KEYVALUT",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": "metadataDB-password"
+			}
+		}
+	}
+}
