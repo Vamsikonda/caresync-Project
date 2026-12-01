@@ -77,7 +77,7 @@
 					"source": {
 						"type": "PostgreSqlV2Source",
 						"query": {
-							"value": "Select *from Public.@{activity('Read table details').output.Source_table_name}",
+							"value": "SELECT * FROM public.@{activity('Read table details').output.firstRow.Source_table_name}",
 							"type": "Expression"
 						},
 						"queryTimeout": "02:00:00"
@@ -114,12 +114,90 @@
 						"parameters": {
 							"container": "landing",
 							"folder": {
-								"value": "@concat(\n    activity('Read table details').output.Source_system,\n    '/',activity('Read table details').output.Source_table_name,\n    '/',variables('Start_time') \n    )",
+								"value": "@concat(\n    activity('Read table details').output.firstRow.Source_system,\n    '/',\n    activity('Read table details').output.firstRow.Source_table_name,\n    '/',\n    variables('Start_time')\n)",
 								"type": "Expression"
 							}
 						}
 					}
 				]
+			},
+			{
+				"name": "Landing to Bronze",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "Ingest all the tables",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": "/caresync-repo/caresync-adb-repo/Landing to Bronze",
+					"baseParameters": {
+						"landing_timestamp": {
+							"value": "@variables('Start_time')",
+							"type": "Expression"
+						},
+						"source_system": {
+							"value": "@activity('Read table details').output.firstRow.source_System",
+							"type": "Expression"
+						},
+						"table_name": {
+							"value": "@activity('Read table details').output.firstRow.bronze_table_name",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "AzureDatabricks1",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "Bronze to Silver",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "Landing to Bronze",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": "/caresync-repo/caresync-adb-repo/Bronze to sliver",
+					"baseParameters": {
+						"landing_timestamp": {
+							"value": "@variables('Start_time')",
+							"type": "Expression"
+						},
+						"table_name": {
+							"value": "@activity('Read table details').output.firstRow.silver_table_name",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "AzureDatabricks1",
+					"type": "LinkedServiceReference"
+				}
 			}
 		],
 		"parameters": {
