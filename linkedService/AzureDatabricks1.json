@@ -11,8 +11,10 @@
 					"referenceName": "LS_KEYVALUT",
 					"type": "LinkedServiceReference"
 				},
-				"secretName": "adb-token"
-			}
+				"secretName": "adb-token",
+				"secretVersion": "e3f76acd550d4bbc87fe9b14f2572571"
+			},
+			"existingClusterId": "1201-211749-y5s28rsb"
 		}
 	}
 }
