@@ -52,7 +52,14 @@
 						{
 							"name": "ingest from source to silver",
 							"type": "ExecutePipeline",
-							"dependsOn": [],
+							"dependsOn": [
+								{
+									"activity": "Insert inprogress status",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
 							"policy": {
 								"secureInput": false
 							},
@@ -66,6 +73,10 @@
 								"parameters": {
 									"table_id": {
 										"value": "@item().table_id",
+										"type": "Expression"
+									},
+									"adf_run_id": {
+										"value": "@pipeline().parameters.adf_run_id",
 										"type": "Expression"
 									}
 								}
@@ -92,7 +103,7 @@
 									{
 										"type": "Query",
 										"text": {
-											"value": "insert into ctrl.audit_log (adf_run_id, table_id,stage,status,start_time)\n values ('a1',@{item().table_id},'Source_TO_Silver','IN_PROGRESS',Sysutcdatetime())",
+											"value": "insert into ctrl.audit_log (adf_run_id, table_id,stage,status,start_time)\n values ('@{pipeline().parameters.adf_run_id}',@{item().table_id},'Source_TO_Silver','IN_PROGRESS',Sysutcdatetime())",
 											"type": "Expression"
 										}
 									}
@@ -126,7 +137,11 @@
 							"typeProperties": {
 								"scripts": [
 									{
-										"type": "Query"
+										"type": "Query",
+										"text": {
+											"value": "update ctrl.audit_log set \nstatus='failed', end_time=Sysutcdatetime\nwhere adf_run_id ='@{pipeline().parameters.adf_run_id}' and table_id =@{item().table_id}",
+											"type": "Expression"
+										}
 									}
 								],
 								"scriptBlockExecutionTimeout": "02:00:00"
@@ -140,6 +155,10 @@
 			"source_System": {
 				"type": "string",
 				"defaultValue": "neon_postgres"
+			},
+			"adf_run_id": {
+				"type": "string",
+				"defaultValue": "a3"
 			}
 		},
 		"variables": {
