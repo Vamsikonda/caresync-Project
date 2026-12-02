@@ -200,7 +200,7 @@
 				}
 			},
 			{
-				"name": "Update failed status_copy1",
+				"name": "Update sucess status",
 				"type": "Script",
 				"dependsOn": [
 					{
